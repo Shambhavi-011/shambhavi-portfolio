@@ -1,80 +1,10 @@
-import { useEffect, useState } from "react";
-
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:8080"
-).replace(/\/+$/, "");
+import { useState } from "react";
+import { projects } from "../data/projects";
 
 const filters = ["All", "Java", "Full Stack", "AI"];
 
 function Projects() {
-  const [projects, setProjects] = useState([]);
   const [activeFilter, setActiveFilter] = useState("All");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [retryCount, setRetryCount] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
-
-    // Stop waiting if the request takes longer than 15 seconds.
-    const timeoutId = setTimeout(() => {
-      controller.abort();
-    }, 15000);
-
-    async function loadProjects() {
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/projects`, {
-          signal: controller.signal,
-          headers: {
-            Accept: "application/json",
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error(`Request failed: ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        if (!Array.isArray(data)) {
-          throw new Error("Unexpected projects response");
-        }
-
-        if (active) {
-          setProjects(data);
-          setError("");
-        }
-      } catch {
-        if (active) {
-          setError(
-            "Projects couldn't be loaded right now. Please try again."
-          );
-        }
-      } finally {
-        clearTimeout(timeoutId);
-
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadProjects();
-
-    // Cancel the request when this component is removed.
-    return () => {
-      active = false;
-      clearTimeout(timeoutId);
-      controller.abort();
-    };
-  }, [retryCount]);
-
-  function retryLoading() {
-    setLoading(true);
-    setError("");
-    setRetryCount((count) => count + 1);
-  }
 
   const visibleProjects = projects.filter(
     (project) =>
@@ -129,11 +59,10 @@ function Projects() {
           <button
             key={filter}
             type="button"
-            disabled={loading || Boolean(error)}
             aria-pressed={activeFilter === filter}
             aria-controls="project-results"
             onClick={() => setActiveFilter(filter)}
-            className={`cursor-pointer rounded-full border px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-600 disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`cursor-pointer rounded-full border px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-600 ${
               activeFilter === filter
                 ? "border-violet-600 bg-violet-600 text-white"
                 : "border-violet-200 bg-white text-slate-600 hover:bg-violet-50 hover:text-violet-700"
@@ -144,51 +73,21 @@ function Projects() {
         ))}
       </div>
 
-      {/* Accessible loading/result announcement */}
+      {/* Accessible result announcement */}
       <p role="status" className="sr-only">
-        {loading
-          ? "Loading projects."
-          : error
-            ? ""
-            : `Showing ${visibleProjects.length} projects.`}
+        {`Showing ${visibleProjects.length} projects.`}
       </p>
 
-      <div id="project-results" aria-busy={loading} className="mt-8">
-        {/* Loading state */}
-        {loading && (
-          <div className="rounded-2xl border border-violet-100 bg-violet-50/50 p-10 text-center">
-            <p className="font-medium text-violet-700">
-              Loading projects…
-            </p>
-          </div>
-        )}
-
-        {/* Error state */}
-        {!loading && error && (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center">
-            <p role="alert" className="text-sm leading-7 text-rose-800">
-              {error}
-            </p>
-
-            <button
-              type="button"
-              onClick={retryLoading}
-              className="mt-5 cursor-pointer rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-600"
-            >
-              Try again
-            </button>
-          </div>
-        )}
-
+      <div id="project-results" className="mt-8">
         {/* Empty state */}
-        {!loading && !error && visibleProjects.length === 0 && (
+        {visibleProjects.length === 0 && (
           <div className="rounded-2xl border border-violet-100 p-10 text-center text-slate-600">
             No projects in this category yet.
           </div>
         )}
 
         {/* Project cards */}
-        {!loading && !error && visibleProjects.length > 0 && (
+        {visibleProjects.length > 0 && (
           <div className="grid gap-6 md:grid-cols-2">
             {visibleProjects.map((project) => (
               <article
