@@ -6,7 +6,8 @@ const developerCode = `public class Developer {
 
     String[] stack = {
         "Java", "Spring Boot",
-        "React", "MySQL"
+        "Python", "Django",
+        "React", "AWS"
     };
 
     String mindset() {
@@ -45,8 +46,10 @@ function Hero() {
               <strong className="font-semibold text-slate-900">
                 Shambhavi
               </strong>
-              {" "}— a Computer Science & AI undergraduate building useful
-              web applications with Java, Spring Boot and React.
+              {" "}— a Computer Science & AI undergraduate and Forward
+              Deployed Engineer Intern at Wayhall, building integrations and
+              web applications with Python, Django, Java, Spring Boot and
+              React.
             </p>
 
             <div className="mt-9 flex flex-wrap gap-4">
@@ -100,7 +103,7 @@ function Hero() {
 
         {/* Introduction strip */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/90 bg-white/75 px-5 py-4 font-mono text-xs tracking-widest text-slate-600 backdrop-blur-xl">
-          <span>JAVA / SPRING BOOT / REACT / MYSQL</span>
+          <span>JAVA / SPRING BOOT / PYTHON / DJANGO / REACT / AWS</span>
           <span>01 — INTRODUCTION</span>
         </div>
       </div>

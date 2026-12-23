@@ -5,7 +5,7 @@ const skillGroups = [
   },
   {
     title: "Frontend",
-    skills: ["React", "HTML", "CSS", "Tailwind CSS"],
+    skills: ["React", "Next.js", "HTML", "CSS", "Tailwind CSS"],
   },
   {
     title: "Backend",
@@ -13,11 +13,21 @@ const skillGroups = [
       "Spring Boot",
       "Spring Security",
       "JPA / Hibernate",
+      "Django",
+      "Celery",
       "FastAPI",
       "Flask",
       "Node.js",
       "Express",
     ],
+  },
+  {
+    title: "Integrations",
+    skills: ["Salesforce", "ArcGIS", "REST APIs", "Webhooks"],
+  },
+  {
+    title: "Cloud — AWS",
+    skills: ["Bedrock", "Pinpoint", "SNS", "SQS", "Lex", "Polly"],
   },
   {
     title: "Databases",
@@ -29,7 +39,18 @@ const skillGroups = [
   },
   {
     title: "Tools & Platforms",
-    skills: ["Git", "GitHub", "Postman", "Swagger", "AWS", "Render"],
+    skills: [
+      "Git",
+      "GitHub",
+      "GitHub Actions",
+      "CI/CD",
+      "Docker",
+      "JWT",
+      "Postman",
+      "Swagger / OpenAPI",
+      "VS Code",
+      "Render",
+    ],
   },
   {
     title: "Core Fundamentals",
@@ -75,15 +96,15 @@ function About() {
           </p>
 
           <p className="mt-5 leading-8 text-slate-600">
-            My work brings together frontend interfaces, backend APIs
-            and databases. I have built applications for IT support,
-            task management and AI-powered data analysis.
+            I'm currently a Forward Deployed Engineer Intern at Wayhall,
+            building integrations across Salesforce, ArcGIS and AWS for
+            chat, SMS, WhatsApp and voice.
           </p>
 
           <p className="mt-5 leading-8 text-slate-600">
-            I'm developing my skills in Java full-stack engineering,
-            with a focus on Spring Boot, React and database-backed
-            applications.
+            I focus on REST APIs, webhooks and reliable backend systems.
+            I have also built full-stack applications for IT support,
+            task management and AI-powered data analysis.
           </p>
 
           {/* Education summary */}
@@ -97,7 +118,7 @@ function About() {
             </h3>
 
             <p className="mt-2 text-sm text-violet-700">
-              Specialization: Artificial Intelligence
+              Specialization: Artificial Intelligence · Expected 2027
             </p>
 
             <p className="mt-3 text-sm leading-6 text-slate-600">
