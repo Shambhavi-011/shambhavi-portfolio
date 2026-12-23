@@ -1,10 +1,16 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ink: #070914;
+  --color-panel: #0f1326;
+  --color-signal: #67e8f9;
+}
+
 :root {
-  font-family: "Segoe UI", Arial, sans-serif;
-  color: #21182f;
-  background: #ffffff;
-  color-scheme: light;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: #e2e8f0;
+  background: var(--color-ink);
+  color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -12,7 +18,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 24px;
+  scroll-padding-top: 72px;
 }
 
 body {
@@ -20,71 +26,139 @@ body {
   min-width: 320px;
 }
 
-#root {
-  min-height: 100vh;
-}
-
 ::selection {
-  background: #ddd6fe;
-  color: #3b0764;
+  background: #5b21b6;
+  color: #ffffff;
 }
 
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid #7c3aed;
-  outline-offset: 5px;
+  outline: 2px solid var(--color-signal);
+  outline-offset: 4px;
 }
 
-/* Original reference artwork with a readable left side */
-.hero-shell {
-  background-color: #fafaff;
-
-  background-image:
-    linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.94) 0%,
-      rgba(255, 255, 255, 0.75) 35%,
-      rgba(255, 255, 255, 0.12) 65%,
-      rgba(255, 255, 255, 0.02) 100%
-    ),
-    url("/hero-art.png");
-
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+/* Sections receive focus from the command menu, not from tabbing. */
+section[tabindex="-1"]:focus {
+  outline: none;
 }
 
-/* Gentle movement for the code card */
-@keyframes float-card {
-  0%,
-  100% {
-    transform: translateY(0) rotate(3deg);
-  }
+/* Soft aurora light behind the whole page */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(50rem 36rem at 88% -5%, rgb(109 40 217 / 0.28), transparent 70%),
+    radial-gradient(44rem 34rem at -8% 45%, rgb(14 116 144 / 0.17), transparent 70%),
+    radial-gradient(46rem 32rem at 95% 105%, rgb(91 33 182 / 0.2), transparent 70%);
+}
 
-  50% {
-    transform: translateY(-10px) rotate(2deg);
+/* Glass card: --mx / --my follow the mouse (see GlassCard.jsx) */
+.glass {
+  position: relative;
+  border: 1px solid rgb(148 163 184 / 0.16);
+  background: linear-gradient(160deg, rgb(30 35 66 / 0.62), rgb(15 19 38 / 0.72));
+}
+
+.glass::before,
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.glass::before {
+  background: radial-gradient(
+    24rem circle at var(--mx, 50%) var(--my, 50%),
+    rgb(139 92 246 / 0.13),
+    transparent 65%
+  );
+}
+
+.glass::after {
+  padding: 1px;
+  background: radial-gradient(
+    28rem circle at var(--mx, 50%) var(--my, 50%),
+    var(--color-signal),
+    rgb(139 92 246 / 0.7) 45%,
+    transparent 75%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+@media (hover: hover) {
+  .glass:hover::before,
+  .glass:hover::after {
+    opacity: 1;
   }
 }
 
-@media (min-width: 1024px) {
-  .floating-code {
-    animation: float-card 7s ease-in-out infinite;
+.tilt {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+}
+
+.skill {
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+@media (hover: hover) {
+  .skill:hover {
+    color: #ffffff;
+    border-color: rgb(103 232 249 / 0.6);
+    box-shadow: 0 0 18px rgb(103 232 249 / 0.22);
   }
 }
 
-@media (max-width: 767px) {
-  .hero-shell {
-    background-image:
-      linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.94) 0%,
-        rgba(255, 255, 255, 0.82) 45%,
-        rgba(255, 255, 255, 0.3) 100%
-      ),
-      url("/hero-art.png");
+/* Sections fade in once */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
+}
 
-    background-position: 65% center;
-  }
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Journey timeline: --progress is set while scrolling (see Journey.jsx) */
+.timeline-fill {
+  transform: scaleY(var(--progress, 0));
+  transform-origin: top;
+  background: linear-gradient(#8b5cf6, var(--color-signal));
+}
+
+.timeline-dot {
+  border: 2px solid #475569;
+  background: var(--color-ink);
+  transition:
+    border-color 0.3s,
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+
+[data-lit="true"] > .timeline-dot {
+  border-color: var(--color-signal);
+  background: var(--color-signal);
+  box-shadow: 0 0 0 5px rgb(103 232 249 / 0.14), 0 0 20px rgb(103 232 249 / 0.6);
+}
+
+dialog.command-menu::backdrop {
+  background: rgb(3 4 10 / 0.72);
+  backdrop-filter: blur(4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -92,7 +166,17 @@ button:focus-visible {
     scroll-behavior: auto;
   }
 
-  .floating-code {
-    animation: none;
+  .reveal,
+  .tilt {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media print {
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }

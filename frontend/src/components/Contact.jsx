@@ -1,77 +1,57 @@
+import { EMAIL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
+import GlassCard from "./GlassCard";
+import Reveal from "./Reveal";
+import SectionHeading from "./SectionHeading";
+
 const contactLinks = [
-  {
-    title: "Email",
-    value: "shambhavi521reshu@gmail.com",
-    href: "mailto:shambhavi521reshu@gmail.com",
-    external: false,
-  },
-  {
-    title: "LinkedIn",
-    value: "Connect professionally",
-    href: "https://www.linkedin.com/in/shambhavi-s-4a9b6141b/",
-    external: true,
-  },
-  {
-    title: "GitHub",
-    value: "Explore my repositories",
-    href: "https://github.com/Shambhavi-011",
-    external: true,
-  },
+  { title: "Email", value: EMAIL, href: `mailto:${EMAIL}`, external: false },
+  { title: "LinkedIn", value: "Connect professionally", href: LINKEDIN_URL, external: true },
+  { title: "GitHub", value: "Explore my repositories", href: GITHUB_URL, external: true },
 ];
 
 function Contact() {
   return (
-    <section
-      id="contact"
-      aria-labelledby="contact-title"
-      className="scroll-mt-8 border-t border-violet-100 py-16 sm:py-24"
-    >
-      <div className="rounded-3xl border border-violet-100 bg-linear-to-br from-violet-50 via-white to-pink-50 p-6 sm:p-10 lg:p-14">
-        <p className="font-mono text-xs tracking-[0.2em] text-violet-700">
-          05 — LET'S CONNECT
-        </p>
+    <section id="contact" aria-labelledby="contact-title" className="scroll-mt-8 py-16 sm:py-24">
+      <Reveal>
+        <GlassCard className="p-6 sm:p-10 lg:p-14">
+          <SectionHeading
+            id="contact-title"
+            label="05 — LET'S CONNECT"
+            title="Have something"
+            accent="in mind?"
+          >
+            I'd love to hear about software development opportunities,
+            interesting projects and opportunities to learn and collaborate.
+          </SectionHeading>
 
-        <h2
-          id="contact-title"
-          className="mt-5 max-w-3xl text-4xl font-bold tracking-tight text-[#21182f] sm:text-5xl"
-        >
-          Have something{" "}
-          <span className="text-violet-700">in mind?</span>
-        </h2>
+          <a
+            href={`mailto:${EMAIL}`}
+            className="mt-8 inline-block rounded-xl bg-violet-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-violet-700/40 transition-colors hover:bg-violet-500"
+          >
+            Say hello
+          </a>
 
-        <p className="mt-6 max-w-2xl leading-8 text-slate-600">
-          I'd love to hear about software development opportunities,
-          interesting projects and opportunities to learn and
-          collaborate.
-        </p>
-
-        <a
-          href="mailto:shambhavi521reshu@gmail.com"
-          className="mt-8 inline-block rounded-xl bg-violet-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-violet-200/60 transition-colors hover:bg-violet-700"
-        >
-          Say hello ↗
-        </a>
-
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
-          {contactLinks.map((link) => (
-            <a
-              key={link.title}
-              href={link.href}
-              target={link.external ? "_blank" : undefined}
-              rel={link.external ? "noopener noreferrer" : undefined}
-              className="min-w-0 rounded-2xl border border-violet-100 bg-white/80 p-5 transition-colors hover:bg-violet-50"
-            >
-              <p className="text-sm font-semibold text-violet-700">
-                {link.title} ↗
-              </p>
-
-              <p className="mt-2 break-words text-sm leading-6 text-slate-600">
-                {link.value}
-              </p>
-            </a>
-          ))}
-        </div>
-      </div>
+          <ul className="mt-12 grid gap-x-10 border-t border-slate-500/20 lg:grid-cols-3">
+            {contactLinks.map((link) => (
+              <li key={link.title}>
+                <a
+                  href={link.href}
+                  target={link.external ? "_blank" : undefined}
+                  rel={link.external ? "noopener noreferrer" : undefined}
+                  className="group block py-5"
+                >
+                  <span className="block text-sm font-semibold text-violet-300 transition-colors group-hover:text-white">
+                    {link.title} {link.external && "↗"}
+                  </span>
+                  <span className="mt-1 block text-sm leading-6 break-words text-slate-300">
+                    {link.value}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </GlassCard>
+      </Reveal>
     </section>
   );
 }

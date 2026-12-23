@@ -1,3 +1,8 @@
+import { useEffect, useRef } from "react";
+import GlassCard from "./GlassCard";
+import Reveal from "./Reveal";
+import SectionHeading from "./SectionHeading";
+
 const experiences = [
   {
     role: "Forward Deployed Engineer Intern, Integrations",
@@ -27,7 +32,7 @@ const experiences = [
 
 const certificates = [
   {
-    title: "AWS Certified Cloud Practitioner (CLF-C02)",
+    title: "AWS Certified Cloud Practitioner (CLF‑C02)",
     issuer: "Amazon Web Services",
     type: "Cloud Certification",
     link: "https://www.credly.com/badges/394ae8c0-2123-4abb-9cea-7739eea252b7/public_url",
@@ -46,181 +51,168 @@ const certificates = [
   },
 ];
 
-function Journey() {
+// Fills the line and lights each dot as it passes 65% of the screen height.
+function useTimelineProgress() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const timeline = ref.current;
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      const marker = window.innerHeight * 0.65;
+      const box = timeline.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, (marker - box.top) / box.height));
+      timeline.style.setProperty("--progress", progress);
+      for (const item of timeline.querySelectorAll("[data-lit]")) {
+        item.dataset.lit = item.getBoundingClientRect().top + 32 < marker;
+      }
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+
+  return ref;
+}
+
+function TimelineItem({ type, period, startDate, title, place, detail, children }) {
   return (
-    <section
-      id="journey"
-      aria-labelledby="journey-title"
-      className="scroll-mt-8 border-t border-violet-100 py-16 sm:py-24"
-    >
-      <p className="font-mono text-xs tracking-[0.2em] text-violet-700">
-        04 — MY JOURNEY
-      </p>
+    <li data-lit="false" className="relative pl-9 sm:pl-14">
+      <span
+        aria-hidden="true"
+        className="timeline-dot absolute top-7 left-0 h-4 w-4 rounded-full"
+      />
 
-      <h2
-        id="journey-title"
-        className="mt-4 text-4xl font-bold tracking-tight text-[#21182f] sm:text-5xl"
-      >
-        Learning through{" "}
-        <span className="text-violet-700">experience.</span>
-      </h2>
+      <Reveal>
+        <GlassCard as="article" className="grid gap-x-10 gap-y-4 p-6 sm:p-8 lg:grid-cols-[13rem_1fr]">
+          <div className="text-sm">
+            <p className="font-semibold text-signal">{type}</p>
+            <p className="mt-1 text-slate-300">
+              {startDate ? <time dateTime={startDate}>{period}</time> : period}
+            </p>
+          </div>
 
-      <p className="mt-5 max-w-2xl leading-7 text-slate-600">
-        My education, internship experience and continued learning
-        across software development, AI and cloud technology.
-      </p>
+          <div>
+            <h3 className="text-xl font-bold text-white sm:text-2xl">{title}</h3>
+            <p className="mt-2 font-medium text-violet-300">{place}</p>
+            <p className="mt-1 text-sm text-slate-400">{detail}</p>
+            {children}
+          </div>
+        </GlassCard>
+      </Reveal>
+    </li>
+  );
+}
 
-      <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
-        {/* Experience */}
-        <div className="space-y-6">
+function Journey() {
+  const timelineRef = useTimelineProgress();
+
+  return (
+    <section id="journey" aria-labelledby="journey-title" className="scroll-mt-8 py-16 sm:py-24">
+      <Reveal>
+        <SectionHeading
+          id="journey-title"
+          label="04 — MY JOURNEY"
+          title="Learning through"
+          accent="experience."
+        >
+          My education, internship experience and continued learning across
+          software development, AI and cloud technology.
+        </SectionHeading>
+      </Reveal>
+
+      <div ref={timelineRef} className="relative mt-12">
+        <div aria-hidden="true" className="absolute inset-y-7 left-[7px] w-0.5 bg-slate-700">
+          <div className="timeline-fill h-full w-full" />
+        </div>
+
+        <ol className="space-y-6">
           {experiences.map((experience) => (
-            <article
+            <TimelineItem
               key={experience.company}
-              className="rounded-3xl border border-violet-100 bg-violet-50/50 p-6 sm:p-8"
+              type="Internship"
+              period={experience.period}
+              startDate={experience.startDate}
+              title={experience.role}
+              place={experience.company}
+              detail={experience.location}
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-violet-700">
-                  INTERNSHIP
-                </span>
-
-                <time
-                  dateTime={experience.startDate}
-                  className="text-sm text-slate-500"
-                >
-                  {experience.period}
-                </time>
-              </div>
-
-              <h3 className="mt-6 text-2xl font-bold text-slate-900">
-                {experience.role}
-              </h3>
-
-              <p className="mt-2 font-medium text-violet-700">
-                {experience.company}
-              </p>
-
-              <p className="mt-2 text-sm text-slate-500">
-                {experience.location}
-              </p>
-
-              <ul className="mt-6 list-disc space-y-4 pl-5 text-sm leading-7 text-slate-600 marker:text-violet-500">
+              <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-slate-300 marker:text-violet-400">
                 {experience.highlights.map((highlight) => (
                   <li key={highlight}>{highlight}</li>
                 ))}
               </ul>
-            </article>
+            </TimelineItem>
           ))}
-        </div>
 
-        {/* Education */}
-        <div className="rounded-3xl border border-violet-100 bg-white p-6 sm:p-8">
-          <p className="font-mono text-xs tracking-widest text-violet-700">
-            EDUCATION
-          </p>
+          <TimelineItem
+            type="Undergraduate"
+            period="Expected 2027"
+            title="B.Tech in Computer Science & Engineering"
+            place="Meerut Institute of Engineering and Technology, Meerut"
+            detail="Specialization: Artificial Intelligence"
+          />
 
-          <div className="mt-6 border-l-2 border-violet-100 pl-6">
-            <article className="relative pb-8">
-              <span
-                aria-hidden="true"
-                className="absolute -left-[31px] top-1 h-3 w-3 rounded-full bg-violet-600"
-              />
-
-              <p className="text-xs font-semibold uppercase tracking-wider text-violet-700">
-                Undergraduate · Expected 2027
-              </p>
-
-              <h3 className="mt-3 text-lg font-semibold text-slate-900">
-                B.Tech in Computer Science & Engineering
-              </h3>
-
-              <p className="mt-2 text-sm text-slate-600">
-                Artificial Intelligence
-              </p>
-
-              <p className="mt-3 text-sm leading-6 text-slate-500">
-                Meerut Institute of Engineering and Technology,
-                Meerut
-              </p>
-            </article>
-
-            <article className="relative">
-              <span
-                aria-hidden="true"
-                className="absolute -left-[31px] top-1 h-3 w-3 rounded-full bg-violet-300"
-              />
-
-              <p className="text-xs font-semibold uppercase tracking-wider text-violet-700">
-                School Education · 2020 – 2023
-              </p>
-
-              <h3 className="mt-3 text-lg font-semibold text-slate-900">
-                Pinewood School
-              </h3>
-
-              <p className="mt-2 text-sm text-slate-500">
-                CBSE · Saharanpur
-              </p>
-
-              <dl className="mt-5 grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-violet-50 p-4">
-                  <dt className="text-xs text-slate-500">
-                    Class XII
-                  </dt>
-                  <dd className="mt-1 text-xl font-bold text-violet-800">
-                    90.4%
-                  </dd>
-                </div>
-
-                <div className="rounded-xl bg-violet-50 p-4">
-                  <dt className="text-xs text-slate-500">
-                    Class X
-                  </dt>
-                  <dd className="mt-1 text-xl font-bold text-violet-800">
-                    94.52%
-                  </dd>
-                </div>
-              </dl>
-            </article>
-          </div>
-        </div>
+          <TimelineItem
+            type="School education"
+            period="2020 – 2023"
+            title="Pinewood School"
+            place="CBSE"
+            detail="Saharanpur"
+          >
+            <dl className="mt-5 flex gap-10">
+              <div>
+                <dt className="text-sm text-slate-400">Class XII</dt>
+                <dd className="mt-1 text-2xl font-bold text-white">90.4%</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-slate-400">Class X</dt>
+                <dd className="mt-1 text-2xl font-bold text-white">94.52%</dd>
+              </div>
+            </dl>
+          </TimelineItem>
+        </ol>
       </div>
 
-      {/* Certifications */}
-      <div id="certifications" className="mt-16 scroll-mt-8">
-        <h3 className="text-2xl font-bold tracking-tight text-slate-900">
-          Certifications & learning
-        </h3>
+      <div id="certifications" className="mt-20 scroll-mt-8 outline-none">
+        <Reveal>
+          <h3 className="text-2xl font-bold tracking-tight text-white">
+            Certifications & learning
+          </h3>
 
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
-          {certificates.map((certificate) => (
-            <article
-              key={certificate.title}
-              className="flex flex-col rounded-2xl border border-violet-100 bg-white p-6 transition-shadow hover:shadow-lg hover:shadow-violet-100/60"
-            >
-              <p className="text-xs font-semibold uppercase tracking-wider text-violet-700">
-                {certificate.type}
-              </p>
+          <div className="mt-6 grid gap-5 md:grid-cols-3">
+            {certificates.map((certificate) => (
+              <GlassCard as="article" key={certificate.title} className="flex flex-col p-6">
+                <p className="text-sm font-medium text-signal">{certificate.type}</p>
+                <h4 className="mt-3 text-lg leading-7 font-semibold text-white">
+                  {certificate.title}
+                </h4>
+                <p className="mt-2 mb-6 text-sm text-slate-400">{certificate.issuer}</p>
 
-              <h4 className="mt-4 text-lg font-semibold leading-7 text-slate-900">
-                {certificate.title}
-              </h4>
-
-              <p className="mt-3 mb-6 text-sm text-slate-500">
-                {certificate.issuer}
-              </p>
-
-              <a
-                href={certificate.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`View ${certificate.title} certificate`}
-                className="mt-auto inline-block text-sm font-semibold text-violet-700 transition-colors hover:text-violet-900"
-              >
-                View credential ↗
-              </a>
-            </article>
-          ))}
-        </div>
+                <a
+                  href={certificate.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`View credential: ${certificate.title}`}
+                  className="mt-auto self-start text-sm font-semibold text-violet-300 transition-colors hover:text-white"
+                >
+                  View credential ↗
+                </a>
+              </GlassCard>
+            ))}
+          </div>
+        </Reveal>
       </div>
     </section>
   );
